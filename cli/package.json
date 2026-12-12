@@ -1,0 +1,10 @@
+{
+  "name": "@nonomonster/cli",
+  "version": "0.1.0",
+  "description": "Nonomonster canvas tools for people and AI agents",
+  "type": "module",
+  "bin": { "nonomonster": "index.js" },
+  "files": ["index.js", "project.js", "README.md"],
+  "engines": { "node": ">=24.14.0" },
+  "license": "UNLICENSED"
+}

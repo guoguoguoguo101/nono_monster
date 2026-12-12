@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "key": "codex-breathing-lamp",
+    "title": "桌面呼吸灯概念设计",
+    "phase": "concept"
+  },
+  "sections": [
+    { "key": "brief", "title": "设计说明" },
+    { "key": "concepts", "title": "外观方向" },
+    { "key": "documents", "title": "方案资料" }
+  ],
+  "items": [
+    {
+      "key": "brief",
+      "kind": "note",
+      "sectionKey": "brief",
+      "title": "当前设计阶段",
+      "body": "当前处于概念图阶段，先整理原始参考、三个外观方向和方案资料；交互原型在实际制作后再追加。"
+    },
+    {
+      "key": "original-reference",
+      "kind": "image",
+      "sectionKey": "concepts",
+      "title": "原始概念参考",
+      "path": "../../../codex-lamp-web/dist/assets/original-concept-1.png"
+    },
+    {
+      "key": "light-only",
+      "kind": "image",
+      "sectionKey": "concepts",
+      "title": "纯灯光款",
+      "path": "../../../outputs/codex-wifi-lamp-plan/concepts/01-纯灯光款.png"
+    },
+    {
+      "key": "screen-companion",
+      "kind": "image",
+      "sectionKey": "concepts",
+      "title": "表情屏伴侣款",
+      "path": "../../../outputs/codex-wifi-lamp-plan/concepts/02-表情屏伴侣款.png"
+    },
+    {
+      "key": "pen-holder",
+      "kind": "image",
+      "sectionKey": "concepts",
+      "title": "拳头置笔款",
+      "path": "../../../outputs/codex-wifi-lamp-plan/concepts/03-拳头置笔款.png"
+    },
+    {
+      "key": "hardware-software-plan",
+      "kind": "document",
+      "sectionKey": "documents",
+      "title": "软硬件实施方案（设计资料）",
+      "path": "../../../outputs/codex-lamp/Codex呼吸灯-软硬件实施方案.pdf"
+    },
+    {
+      "key": "wifi-plan-v1",
+      "kind": "document",
+      "sectionKey": "documents",
+      "title": "WiFi 无线状态灯方案 V1.0",
+      "path": "../../../outputs/codex-wifi-lamp-plan/Codex_WiFi无线状态灯方案_V1.0.docx"
+    }
+  ],
+  "layout": {
+    "mode": "sections",
+    "preserveExistingPositions": true
+  }
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew Nonomonster IP HTTPS certificate
+Requires=docker.service
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nonomonster-ip-cert-renew
+TimeoutStartSec=600

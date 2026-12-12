@@ -1,0 +1,15 @@
+node_modules
+dist
+data
+.npm-cache
+.test-data
+.docker-local
+test-results
+.git
+downloads
+releases
+.demo-agent-data
+.env
+.env.*
+.local-runtime
+*.log

@@ -1,0 +1,4 @@
+services:
+  lotus-app:
+    environment:
+      APP_ORIGIN: https://1.15.143.94

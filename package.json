@@ -1,0 +1,50 @@
+{
+  "name": "lotus-canvas",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run pack:cli && node --test server/test/*.test.js",
+    "test:e2e": "playwright test",
+    "cli": "node cli/index.js",
+    "pack:cli": "node scripts/pack-cli.js",
+    "pack:release": "node scripts/package-release.js",
+    "patch:tldraw": "node --env-file-if-exists=.env scripts/patch-tldraw.js",
+    "prepare:models": "node scripts/prepare-model-decoders.js",
+    "predev": "npm run patch:tldraw && npm run prepare:models",
+    "prebuild": "npm run patch:tldraw && npm run prepare:models",
+    "dev": "vite",
+    "dev:server": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "build": "vite build && npm run pack:cli"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google/model-viewer": "^4.4.0",
+    "@tldraw/sync": "5.7.0",
+    "@tldraw/sync-core": "5.7.0",
+    "@tldraw/tlschema": "5.7.0",
+    "@tldraw/utils": "5.7.0",
+    "@tldraw/validate": "5.7.0",
+    "cos-nodejs-sdk-v5": "3.0.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "0.35.6",
+    "three": "0.183.2",
+    "tldraw": "5.7.0",
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}
