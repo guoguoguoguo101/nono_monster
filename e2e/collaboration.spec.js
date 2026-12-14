@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import path from 'node:path'
+import sharp from 'sharp'
 import { createApplication } from '../server/app.js'
 
 let application, url, dataDir
@@ -96,7 +97,8 @@ test('two independent accounts share the canvas, chat, files and comments', asyn
     await member.locator('.pv-head .icon-btn').click()
     const imageChooser = admin.waitForEvent('filechooser')
     await admin.getByRole('button', { name: '上传', exact: true }).click()
-    await (await imageChooser).setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1kAAAAASUVORK5CYII=', 'base64') })
+    const pixel = await sharp({ create: { width: 1, height: 1, channels: 3, background: '#5577bb' } }).png().toBuffer()
+    await (await imageChooser).setFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: pixel })
     await expect.poll(() => member.locator('img.tl-image').evaluateAll(images => images.some(image => image.complete && image.naturalWidth > 0))).toBe(true)
     await expect.poll(() => application.repo.get('canvases', canvasId).thumbAt, { timeout: 25000 }).toBeTruthy()
     const thumb = await memberContext.request.get(url + `/api/canvases/${canvasId}/thumbnail`)

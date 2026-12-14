@@ -86,7 +86,11 @@ export function createActions(repo, rooms, revokeUser, lifecycle) {
     deleteAssets(user, a) { return lifecycle.purge(user, a.ids) },
     addPin(user, a) {
       canvas(a.canvasId, user)
-      const pin = { id: 'p_' + randomUUID(), canvasId: a.canvasId, x: number(a.x, '横坐标'), y: number(a.y, '纵坐标'), author: user.id, resolved: false, createdAt: Date.now(), thread: [] }
+      const time = Date.now()
+      const general = a.scope === 'canvas'
+      const anchor = general ? { scope: 'canvas' } : { x: number(a.x, '横坐标'), y: number(a.y, '纵坐标') }
+      const thread = general ? [{ id: 'r_' + randomUUID(), user: user.id, text: text(a.text, '评论', 10000), time }] : []
+      const pin = { id: 'p_' + randomUUID(), canvasId: a.canvasId, ...anchor, author: user.id, resolved: false, createdAt: time, thread }
       repo.put('comments', pin)
       return pin.id
     },
@@ -99,6 +103,7 @@ export function createActions(repo, rooms, revokeUser, lifecycle) {
       const pin = record('comments', a.id); canvas(pin.canvasId, user)
       pin.thread.push({ id: 'r_' + randomUUID(), user: user.id, text: text(a.text, '回复', 10000), time: Date.now() })
       repo.put('comments', pin)
+      return pin.id
     },
     sendMessage(user, a) {
       const channelId = text(a.channelId, '频道', 100)

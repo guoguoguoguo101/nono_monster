@@ -6,6 +6,7 @@ import { KINDS, fmtSize, timeAgo } from '../lib/util.js'
 import ModelPreview from './ModelPreview.jsx'
 import TextPreview, { isTextAsset } from './TextPreview.jsx'
 import ImagePreview from './ImagePreview.jsx'
+import DocumentPreview, { isHtmlAsset, isWordAsset } from './DocumentPreview.jsx'
 import ResizeHandle, { usePanelWidth } from './ResizeHandle.jsx'
 import { useAssetTrash } from '../lib/asset-actions.js'
 import ProjectTagsEditor, { ProjectTagLinks } from './ProjectTags.jsx'
@@ -21,6 +22,9 @@ function Viewer({ a }) {
   if (a.kind === 'pdf') return <iframe className="viewer pdf" src={url} title={a.name} />
   if (a.kind === 'model') return <ModelPreview key={a.id} a={a} />
   if (a.kind === 'video') return <video className="viewer" src={url} controls />
+  if (isWordAsset(a)) return <DocumentPreview key={a.id} asset={a} />
+  if (/\.doc$/i.test(a.name)) return <div className="viewer-empty">旧版 .doc 可下载查看，另存为 .docx 后可在线预览。</div>
+  if (isHtmlAsset(a)) return <DocumentPreview key={a.id} asset={a} html />
   if (isTextAsset(a)) return <TextPreview key={a.id} a={a} />
   return <div className="viewer-empty"><Icon n="file" size={44} /><p>此类型暂不支持在线预览，可下载后打开</p></div>
 }

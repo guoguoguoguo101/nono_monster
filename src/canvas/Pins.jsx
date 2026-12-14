@@ -6,21 +6,35 @@ import { timeAgo } from '../lib/util.js'
 
 export const CanvasCtx = createContext(null)
 
+export function CommentComposer({ submit, label, button = '发送', autoFocus = false, onEscape }) {
+  const [text, setText] = useState('')
+  const ref = useRef()
+  useEffect(() => { if (autoFocus) ref.current?.focus() }, [autoFocus])
+  const [busy, setBusy] = useState(false)
+  const send = async event => {
+    event.preventDefault()
+    if (!text.trim() || busy) return
+    setBusy(true)
+    try { if (await submit(text.trim())) setText('') }
+    finally { setBusy(false) }
+  }
+  return <form className="pin-compose" onSubmit={send}>
+    <textarea ref={ref} className="input" rows={2} maxLength={10000} readOnly={busy}
+      aria-label={label} placeholder={label} value={text} onChange={event => setText(event.target.value)}
+      onPaste={event => event.stopPropagation()} onCopy={event => event.stopPropagation()} onCut={event => event.stopPropagation()}
+      onKeyDown={event => {
+        event.stopPropagation()
+        if (event.nativeEvent.isComposing) return
+        if (event.key === 'Escape') onEscape?.()
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey || (autoFocus && !event.shiftKey))) send(event)
+      }} />
+    <button disabled={busy || !text.trim()} className="btn primary sm">{button}</button>
+  </form>
+}
+
 function Thread({ pin, onClose }) {
   const s = useStore()
   const me = useMe()
-  const [text, setText] = useState('')
-  const ref = useRef()
-  useEffect(() => ref.current?.focus(), [pin.id])
-  const [busy, setBusy] = useState(false)
-  const send = async () => {
-    if (!text.trim()) return
-    if (busy) return
-    setBusy(true)
-    const result = await replyPin(pin.id, text.trim())
-    setBusy(false)
-    if (result) setText('')
-  }
   const close = () => {
     if (!pin.thread.length && pin.author === me.id) deletePin(pin.id)
     onClose()
@@ -44,12 +58,7 @@ function Thread({ pin, onClose }) {
         ))}
       </div>
       {pin.resolved && <div className="resolved-tag">✓ 已解决</div>}
-      <div className="pin-compose">
-        <input ref={ref} value={text} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) send(); if (e.key === 'Escape') close() }}
-          placeholder={pin.thread.length ? '回复…' : '写下你的想法…'} />
-        <button disabled={busy} className="btn primary sm" onClick={send}>发送</button>
-      </div>
+      <CommentComposer key={pin.id} label={pin.thread.length ? '回复…' : '写下你的想法…'} submit={text => replyPin(pin.id, text)} autoFocus onEscape={close} />
     </div>
   )
 }
@@ -60,7 +69,7 @@ export function PinsLayer() {
   const { canvasId, commentMode, setCommentMode, openPin, setOpenPin } = useContext(CanvasCtx)
   const s = useStore()
   useValue('camera', () => editor.getCamera(), [editor])
-  const all = s.comments.filter((c) => c.canvasId === canvasId)
+  const all = s.comments.filter((c) => c.canvasId === canvasId && c.scope !== 'canvas')
   const pins = all.filter((c) => !c.resolved || c.id === openPin)
 
   const [placing, setPlacing] = useState(false)

@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Tldraw, atom, createUserId, UserRecordType, defaultShapeUtils, Box } from 'tldraw'
 import { useSync } from '@tldraw/sync'
-import { useStore, createCanvas, updateCanvas, trashCanvas, memberOf, useMe } from '../lib/store.js'
+import { useStore, createCanvas, updateCanvas, trashCanvas, memberOf, useMe, addCanvasComment, replyPin, updatePin } from '../lib/store.js'
 import { Avatar, Icon, Logo, Empty, AssetThumb, pickFiles, toast } from '../components/ui.jsx'
 import { useShell } from '../components/Shell.jsx'
 import ChatPanel from '../components/Chat.jsx'
 import CanvasThumb from '../components/CanvasThumb.jsx'
 import { FileCardUtil } from '../canvas/FileCardShape.jsx'
-import { PinsLayer, CanvasCtx } from '../canvas/Pins.jsx'
+import { PinsLayer, CanvasCtx, CommentComposer } from '../canvas/Pins.jsx'
 import { makeAssetStore, registerHandlers, placeAsset, placeFiles } from '../canvas/helpers.js'
 import { uploadThumbnail } from '../lib/files.js'
 import { notifyError } from '../lib/api.js'
@@ -53,25 +53,39 @@ function AssetsTab({ onInsert, canvasId }) {
   )
 }
 
-function CommentsTab({ canvasId, focusPin, openPin }) {
+function CommentsTab({ canvasId, focusPin, openPin, canEdit }) {
   const s = useStore()
   const [showDone, setShowDone] = useState(false)
+  const [expanded, setExpanded] = useState(null)
   const all = s.comments.filter((c) => c.canvasId === canvasId)
+  const anchored = all.filter(comment => comment.scope !== 'canvas')
   const pins = all.filter((c) => showDone || !c.resolved)
   return (
-    <div className="side-comments">
+    <div className="side-comment-panel" onCopy={event => event.stopPropagation()}>
+      {canEdit && <div className="side-comment-new"><CommentComposer label="给整张画布留言…" button="发表评论" submit={text => addCanvasComment(canvasId, text)} /></div>}
+      <div className="side-comments">
       <label className="switch"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />显示已解决</label>
-      {pins.length === 0 && <Empty icon="comment" title="还没有评论" hint="点上方「评论」，再点画布上任意位置留言" />}
+      {pins.length === 0 && <Empty icon="comment" title="没有待处理的评论" />}
       {pins.map((p) => {
         const last = p.thread[p.thread.length - 1]
         const m = memberOf(s, p.author)
         return (
-          <button key={p.id} className={'pin-item' + (p.resolved ? ' done' : '') + (openPin === p.id ? ' active' : '')} onClick={() => focusPin(p)}>
-            <span className="pin-no" style={{ background: m.color }}>{all.indexOf(p) + 1}</span>
-            <div><b>{m.name}<em>{timeAgo(p.createdAt)}</em></b><p>{last?.text || '（空）'}</p><small>{p.thread.length} 条{p.resolved ? ' · 已解决' : ''}</small></div>
-          </button>
+          <article key={p.id} className={'pin-item' + (p.resolved ? ' done' : '') + (openPin === p.id ? ' active' : '')}>
+            <span className="pin-no" style={{ background: m.color }}>{p.scope === 'canvas' ? <Icon n="comment" size={13} /> : anchored.indexOf(p) + 1}</span>
+            <div className="side-comment-body">
+              <b>{m.name}<em>{timeAgo(p.createdAt)}</em></b>
+              {expanded === p.id ? p.thread.map(reply => <div key={reply.id}><small>{memberOf(s, reply.user).name}</small><p>{reply.text}</p></div>) : <p>{last?.text || '（空）'}</p>}
+              <div className="side-comment-actions">
+                <button className="btn sm" aria-expanded={expanded === p.id} onClick={() => setExpanded(expanded === p.id ? null : p.id)}>{expanded === p.id ? '收起' : `讨论（${p.thread.length}）`}</button>
+                {p.scope !== 'canvas' && <button className="btn sm" onClick={() => focusPin(p)}>定位</button>}
+                {canEdit && <button className="btn sm" onClick={() => updatePin(p.id, { resolved: !p.resolved })}>{p.resolved ? '重新打开' : '标记已解决'}</button>}
+              </div>
+              {expanded === p.id && canEdit && <CommentComposer label="回复评论…" submit={text => replyPin(p.id, text)} />}
+            </div>
+          </article>
         )
       })}
+      </div>
     </div>
   )
 }
@@ -230,7 +244,7 @@ export default function CanvasPage({ id }) {
                 <button className={tab === 'chat' ? 'on' : ''} onClick={() => setTab('chat')}>讨论{chatCount > 0 && <i>{chatCount}</i>}</button>
                 <button className={tab === 'assets' ? 'on' : ''} onClick={() => setTab('assets')}>素材</button>
               </div>
-              {tab === 'comments' && <CommentsTab canvasId={id} focusPin={focusPin} openPin={openPin} />}
+              {tab === 'comments' && <CommentsTab canvasId={id} focusPin={focusPin} openPin={openPin} canEdit={canEdit} />}
               {tab === 'chat' && <ChatPanel key={id} channelId={'c:' + id} title={canvas.title} compact />}
               {tab === 'assets' && <AssetsTab canvasId={id} onInsert={insertAsset} />}
             </aside>
