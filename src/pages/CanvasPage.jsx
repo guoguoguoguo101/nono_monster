@@ -126,6 +126,7 @@ export default function CanvasPage({ id }) {
   }, [online])
 
   const onMount = useCallback((ed) => {
+    ed.fonts.requestFonts(Object.values(ed.getCurrentTheme().fonts).flatMap(font => font.faces || []))
     ed.user.updateUserPreferences({ colorScheme: 'light', locale: 'zh-cn', name: me.name, color: me.color })
     ed.updateInstanceState({ isGridMode: true })
     if (canEdit) registerHandlers(ed, id)
