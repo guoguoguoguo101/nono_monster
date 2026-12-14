@@ -24,6 +24,7 @@
   "type": "module",
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
+    "@tiptap/core": "3.35.2",
     "@tldraw/sync": "5.7.0",
     "@tldraw/sync-core": "5.7.0",
     "@tldraw/tlschema": "5.7.0",

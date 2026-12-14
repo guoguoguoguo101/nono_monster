@@ -563,3 +563,8 @@ button:disabled { cursor: wait; opacity: .55; }
 .agent-token-row p { font-size: 12px; margin: 6px 0; }.agent-token-row small { overflow-wrap: anywhere; }
 .agent-code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; border: 1px solid var(--line); border-radius: 10px; line-height: 1.8; }
 @media (max-width: 720px) { .agent-token-form { grid-template-columns: 1fr; } .agent-token-row { align-items: flex-start; } }
+.canvas-selection-styles [data-testid="style.color"] { display: none; }
+.canvas-text-colors { display: grid; gap: 6px; padding: 8px; font-size: 12px; }
+.canvas-text-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.canvas-text-swatches button { width: 23px; height: 23px; border-radius: 50%; border: 2px solid white; background: var(--swatch); box-shadow: 0 0 0 1px var(--line2); }
+.canvas-text-swatches button[aria-pressed="true"], .canvas-text-swatches button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -19,10 +19,11 @@ import { assetProjectIds } from '../../shared/asset-projects.js'
 import { assetIdFromSource } from '../../shared/assets.js'
 import { useRoute } from '../lib/router.js'
 import { usePageDialogs } from '../components/PageDialogs.jsx'
+import { CanvasStylePanel, canvasTextOptions } from '../canvas/TextSelectionColor.jsx'
 
 const shapeUtils = [AssetImageShapeUtil, FileCardUtil]
 const syncShapeUtils = [...defaultShapeUtils.filter(util=>util.type!=='image'), AssetImageShapeUtil, FileCardUtil]
-const components = { InFrontOfTheCanvas: PinsLayer }
+const components = { InFrontOfTheCanvas: PinsLayer, StylePanel: CanvasStylePanel }
 
 function AssetsTab({ onInsert, canvasId }) {
   const s = useStore()
@@ -230,7 +231,7 @@ export default function CanvasPage({ id }) {
           </nav>
 
           <main className={'board' + (commentMode ? ' commenting' : '')} onDragOverCapture={onDragOver} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDropHint(false)} onDropCapture={onDrop}>
-            <Tldraw key={id} licenseKey={s.tldrawLicenseKey || undefined} store={syncStore} shapeUtils={shapeUtils} components={components} onMount={onMount} />
+            <Tldraw key={id} licenseKey={s.tldrawLicenseKey || undefined} store={syncStore} shapeUtils={shapeUtils} components={components} options={canvasTextOptions} onMount={onMount} />
             {!online && <div className="sync-warning" role="status">{syncStore.status === 'error' ? '画布连接失败，请返回项目列表后重试。' : '正在连接画布；未连接期间的修改尚未同步，请勿刷新或关闭页面。'}</div>}
             {commentMode && <div className="mode-banner">评论模式：点击画布任意位置留言 · Esc 退出</div>}
             {dropHint && <div className="drop-veil">松开，放入画布</div>}
